@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Nuestros 21 Meses Juntos</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+    
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at 50% 50%, #2c0811 0%, #150105 100%);
+            --card-bg: rgba(255, 255, 255, 0.97);
+            --glass-bg: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --primary: #8c2636;
+            --accent: #e05263;
+            --gold: #dfba73;
+            --text-main: #1c1c1e;
+            --text-muted: #6e6e73;
+            --ios-shadow: 0 30px 60px rgba(0, 0, 0, 0.4), 0 1px 0 rgba(255, 255, 255, 0.1) inset;
+            --spring-easing: cubic-bezier(0.25, 1, 0.2, 1);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            margin: 0;
+            padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-main);
+            overflow-x: hidden;
+            overflow-y: auto; /* Permite scroll vertical perfectamente si el contenido excede la pantalla */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* --- PANTALLA DE BLOQUEO (LOCK SCREEN) --- */
+        #lock-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-gradient);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: opacity 0.8s var(--spring-easing), transform 0.8s var(--spring-easing);
+        }
+
+        .lock-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 340px;
+            padding: 32px 24px;
+            text-align: center;
+            position: relative;
+        }
+
+        .squirrel-wrapper {
+            margin-bottom: -5px;
+            z-index: 105;
+            filter: drop-shadow(0 12px 24px rgba(0,0,0,0.3));
+            animation: elegantFloat 5s infinite ease-in-out;
+        }
+
+        .lock-svg-wrapper {
+            width: 140px;
+            height: 140px;
+            margin-bottom: 40px;
+            filter: drop-shadow(0 15px 30px rgba(224, 82, 99, 0.2));
+            cursor: pointer;
+            transition: transform 0.5s var(--spring-easing);
+        }
+
+        .lock-svg-wrapper:active {
+            transform: scale(0.92);
+        }
+
+        .lock-svg-wrapper.unlocked #shackle {
+            transform: translateY(-24px) rotate(-30deg);
+            transform-origin: 25px 42px;
+            stroke: var(--gold);
+        }
+
+        .lock-svg-wrapper.error-shake {
+            animation: iosShake 0.45s ease-in-out;
+        }
+
+        .datepicker-wrapper {
+            width: 100%;
+            position: relative;
+        }
+
+        .lock-container input[type="date"] {
+            width: 100%;
+            padding: 18px 24px;
+            font-size: 16px; /* Evita el molesto auto-zoom de iOS Safari */
+            font-weight: 600;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            border-radius: 20px;
+            outline: none;
+            text-align: center;
+            color: #ffffff;
+            font-family: inherit;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            -webkit-appearance: none;
+            letter-spacing: 0.5px;
+        }
+
+        .lock-container input[type="date"]:focus {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--accent);
+            box-shadow: 0 0 25px rgba(224, 82, 99, 0.3);
+        }
+
+        /* --- PANTALLA PRINCIPAL (MAIN CARD) --- */
+        #main-content {
+            display: none;
+            opacity: 0;
+            transform: scale(0.94) translateY(20px);
+            transition: opacity 1.2s var(--spring-easing), transform 1.2s var(--spring-easing);
+            width: 100%;
+            max-width: 520px;
+            margin: auto 0; /* Asegura centrado óptimo en el scroll */
+            z-index: 10;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 56px 40px;
+            border-radius: 36px;
+            box-shadow: var(--ios-shadow);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            position: relative;
+        }
+
+        .subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            color: var(--text-main);
+            font-size: 2.6rem;
+            font-weight: 600;
+            margin: 0 0 24px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .divider {
+            width: 40px;
+            height: 2px;
+            background: var(--gold);
+            margin: 0 auto 36px auto;
+            opacity: 0.7;
+        }
+
+        .penguins-web-container {
+            margin: 0 auto 40px auto;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+            transition: transform 0.5s var(--spring-easing), box-shadow 0.5s var(--spring-easing);
+            cursor: pointer;
+            border: 4px solid #ffffff;
+        }
+
+        .penguins-web-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.8s var(--spring-easing);
+        }
+
+        .penguins-web-container:hover {
+            transform: scale(1.04);
+            box-shadow: 0 25px 50px rgba(140, 38, 54, 0.2);
+        }
+
+        .penguins-web-container:hover img {
+            transform: scale(1.08);
+        }
+
+        p {
+            font-size: 1.05rem;
+            line-height: 1.85;
+            color: #3a3a3c;
+            margin-bottom: 28px;
+            text-align: justify;
+            text-justify: inter-word;
+            font-weight: 400;
+        }
+
+        p.letter-italic {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.35rem;
+            text-align: center;
+            color: var(--primary);
+            line-height: 1.6;
+            margin-bottom: 36px;
+            padding: 0 10px;
+        }
+
+        .counter {
+            background: #faf6f6;
+            padding: 20px;
+            border-radius: 20px;
+            margin: 40px 0;
+            font-weight: 600;
+            font-size: 1.15rem;
+            color: var(--primary);
+            border: 1px solid #f3ecec;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: 0.5px;
+        }
+        
+        .counter span:first-child {
+            font-size: 1.3rem;
+            animation: pulseHeart 2s infinite ease-in-out;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 18px 0;
+            border-radius: 20px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.4s var(--spring-easing);
+            box-shadow: 0 10px 25px rgba(140, 38, 54, 0.25);
+            width: 100%;
+            max-width: 260px;
+        }
+
+        .btn:hover {
+            background: #731e2b;
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(140, 38, 54, 0.35);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        /* --- CAPA DE EFECTOS --- */
+        .success-flash {
+            position: fixed;
+            inset: 0;
+            background: #ffffff;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 120;
+            transition: opacity 0.5s ease-out;
+        }
+
+        /* Corazones Flotantes (Corregidos con Fixed y Z-Index máximo) */
+        .heart {
+            position: fixed;
+            top: 0; /* Punto de referencia superior para la animación de pantalla completa */
+            pointer-events: none;
+            animation: floatUp 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+            opacity: 0;
+            z-index: 150; /* Por encima de la tarjeta blanca siempre */
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.08));
+        }
+
+        /* --- ANIMACIONES --- */
+        @keyframes elegantFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+        }
+
+        @keyframes iosShake {
+            0%, 100% { transform: translateX(0); }
+            15%, 45%, 75% { transform: translateX(-8px); }
+            30%, 60%, 90% { transform: translateX(8px); }
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(105vh) scale(0.6) rotate(0deg); opacity: 0; }
+            15% { opacity: 0.8; }
+            85% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) scale(1.1) rotate(45deg); opacity: 0; }
+        }
+
+        @keyframes pulseHeart {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        input::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        /* Adaptabilidad iPhone */
+        @media (max-width: 440px) {
+            body { padding: 32px 16px; }
+            .card { padding: 44px 24px; border-radius: 30px; }
+            h1 { font-size: 2.1rem; }
+            p { font-size: 1rem; line-height: 1.75; }
+            p.letter-italic { font-size: 1.2rem; }
+            .counter { font-size: 1.05rem; padding: 16px; }
+            .penguins-web-container { width: 180px; height: 180px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="success-flash" id="flash-effect"></div>
+
+    <!-- PANTALLA DE BLOQUEO -->
+    <div id="lock-screen">
+        <div class="lock-container">
+            <div class="squirrel-wrapper">
+                <lottie-player 
+                    src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f43f/lottie.json" 
+                    background="transparent" 
+                    speed="1" 
+                    style="width: 100px; height: 100px;" 
+                    loop 
+                    autoplay>
+                </lottie-player>
+            </div>
+            
+            <div class="lock-svg-wrapper" id="lock-icon" onclick="dispararShakeManual()">
+                <svg viewBox="0 0 100 100" width="100%" height="100%">
+                    <defs>
+                        <linearGradient id="lockGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ffffff" />
+                            <stop offset="100%" stop-color="#f2f2f7" />
+                        </linearGradient>
+                    </defs>
+                    <path id="shackle" d="M 27,42 L 27,31 C 27,17 37,9 50,9 C 63,9 73,17 73,31 L 73,42" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" style="transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);"/>
+                    <rect x="16" y="39" width="68" height="52" rx="20" fill="url(#lockGrad)" />
+                    <circle cx="50" cy="61" r="5" fill="#2c0811"/>
+                    <path d="M 50,66 L 50,75" stroke="#2c0811" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+            </div>
+            
+            <div class="datepicker-wrapper">
+                <input type="date" id="lock-date" onchange="verificarFecha()">
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA PRINCIPAL -->
+    <div id="main-content">
+        <div class="card">
+            <div class="subtitle">Hola Hermosa</div>
+            <h1>Nuestra Historia</h1>
+            <div class="divider"></div>
+            
+            <div class="penguins-web-container" onclick="celebrate(25)">
+                <img src="https://img.magnific.com/foto-gratis/vista-pareja-novios-pinguinos-3d-animados-dibujos-animados_23-2150881972.jpg" alt="Pingüinos Enamorados">
+            </div>
+
+            <p class="letter-italic">"Dicen que cuando un pingüino encuentra a su compañero, le regala la piedrita más perfecta que encuentra..."</p>
+            
+            <p>Yo no encontré una piedrita, pero encontré en ti el amor más bonito y el refugio más seguro del mundo.</p>
+            
+            <p>Qué locura pensar cómo vuela el tiempo cuando eres feliz. Han sido 21 meses de tonterías y de construir un amor bonito. Eres mi persona favorita hoy, mañana y siempre. </p>
+            <p><b><small>(Y sí, prometo seguir aguantando tus locuras si tú aguantas las mías)</small></b></p>
+            
+            <div class="counter">
+                <span>❤️</span>
+                <span id="timer">Calculando felicidad...</span>
+            </div>
+            
+            <button class="btn" onclick="celebrate(35)">Te amo</button>
+        </div>
+    </div>
+
+    <script>
+        const fechaInicio = new Date('2024-09-10T00:00:00'); 
+
+        function verificarFecha() {
+            const inputDate = document.getElementById('lock-date').value;
+            const lockIcon = document.getElementById('lock-icon');
+            
+            if (inputDate === "2024-09-10") {
+                desbloquearPagina();
+            } else {
+                lockIcon.classList.add('error-shake');
+                if (navigator.vibrate) navigator.vibrate(200);
+                setTimeout(() => { lockIcon.classList.remove('error-shake'); }, 450);
+            }
+        }
+
+        function dispararShakeManual() {
+            const dateInput = document.getElementById('lock-date');
+            if(!dateInput.value) {
+                const lockIcon = document.getElementById('lock-icon');
+                lockIcon.classList.add('error-shake');
+                setTimeout(() => { lockIcon.classList.remove('error-shake'); }, 450);
+            }
+        }
+
+        function desbloquearPagina() {
+            const lockScreen = document.getElementById('lock-screen');
+            const mainContent = document.getElementById('main-content');
+            const lockIcon = document.getElementById('lock-icon');
+            const flashEffect = document.getElementById('flash-effect');
+
+            lockIcon.classList.add('unlocked');
+            
+            setTimeout(() => {
+                flashEffect.style.opacity = '1';
+                
+                setTimeout(() => {
+                    lockScreen.style.opacity = '0';
+                    lockScreen.style.transform = 'scale(1.08)';
+                    
+                    setTimeout(() => {
+                        lockScreen.style.display = 'none';
+                        mainContent.style.display = 'block';
+                        flashEffect.style.opacity = '0';
+                        
+                        setTimeout(() => {
+                            mainContent.style.opacity = '1';
+                            mainContent.style.transform = 'scale(1) translateY(0)';
+                        }, 60);
+
+                        setInterval(actualizarContador, 1000);
+                        actualizarContador();
+                        iniciarCorazonesPasivos();
+                        celebrate(30); 
+                    }, 350);
+                }, 250);
+            }, 500);
+        }
+
+        function actualizarContador() {
+            const ahora = new Date();
+            const diferencia = ahora - fechaInicio;
+
+            const dias = Math.floor(diferencia / (1000 * 60 * 60 * 24));
+            const horas = Math.floor((diferencia % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutos = Math.floor((diferencia % (1000 * 60 * 60)) / (1000 * 60));
+            const segundos = Math.floor((diferencia % (1000 * 60)) / 1000);
+
+            document.getElementById('timer').innerHTML = 
+                `${dias}d : ${horas}h : ${minutos}m : ${segundos}s`;
+        }
+
+        function celebrate(cantidad) {
+            const iconos = ['❤️', '💖', '🐧', '💕', '✨', '💘'];
+            for(let i = 0; i < cantidad; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.classList.add('heart');
+                    heart.innerHTML = iconos[Math.floor(Math.random() * iconos.length)];
+                    heart.style.left = (Math.random() * 85 + 5) + 'vw';
+                    heart.style.animationDuration = (Math.random() * 1.8 + 2.2) + 's';
+                    heart.style.fontSize = (Math.random() * 18 + 16) + 'px';
+                    document.body.appendChild(heart);
+                    
+                    setTimeout(() => { heart.remove(); }, 4100);
+                }, i * 40);
+            }
+        }
+
+        function iniciarCorazonesPasivos() {
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random() * 2 + 4) + 's';
+                heart.style.fontSize = '12px';
+                heart.style.opacity = '0.15';
+                document.body.appendChild(heart);
+                setTimeout(() => { heart.remove(); }, 5800);
+            }, 1400);
+        }
+    </script>
+</body>
+</html>
